@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="146 150 2096 380" width="2096" height="380">
-<defs><linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B30E8"/><stop offset="1" stop-color="#7E22CE"/></linearGradient></defs>
+<defs><linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6A35A0"/><stop offset="1" stop-color="#4F2475"/></linearGradient></defs>
 <g fill="#F7EFE6" fill-rule="evenodd"><path d="M206,172 H520 C604,172 664,232 664,301 C664,358 628,401 569,421 L675,538 H531 L401.3,397 L392,397 L428,351 H514 C543,351 564,330 564,303 C564,276 543,255 514,255 H285 Z"/>
 <path d="M836,208 H986 C1031,208 1060,239 1060,286 C1060,322 1040,348 1006,361 L1075,436 H995 L934,365 H896 V436 H836 Z M896,254 H969 C987,254 997,267 997,286 C997,305 987,319 969,319 H896 Z"/>
 <path d="M1090,208 H1290 V254 H1149 V296 H1270 V342 H1149 V388 H1294 V436 H1090 Z"/>
@@ -39,5 +39,5 @@
 <path d="M2176.295128939828 476.0487106017192V479.6532951289398H2167.0401146131803V510.0H2162.6074498567336V479.6532951289398H2153.3037249283666V476.0487106017192Z"/>
 </g>
 <g fill="url(#v)"><path d="M471,308 L305.9,519 Q291,538 269,538 H148 L320.2,318 Q328,308 343,308 Z"/></g>
-<g fill="#8E2BDE"><path d="M1566,154 H1636 L1684,198 H1614 Z"/><rect x="744" y="180" width="10" height="348" rx="5"/><circle cx="2190.0" cy="506" r="5.5"/></g>
+<g fill="#5B2A86"><path d="M1566,154 H1636 L1684,198 H1614 Z"/><rect x="744" y="180" width="10" height="348" rx="5"/><circle cx="2190.0" cy="506" r="5.5"/></g>
 </svg>
