@@ -323,10 +323,12 @@
           <div class="f-field"><label>Téléphone *</label><input type="tel" name="tel" required></div>
         </div>
         <div class="f-field"><label>E-mail *</label><input type="email" name="email" required></div>
+        <div class="f-field"><label>Adresse *</label><input name="adresse" autocomplete="street-address" placeholder="ex. 12 rue Nationale" required></div>
         <div class="f-row">
+          <div class="f-field"><label>Code postal *</label><input name="code_postal" inputmode="numeric" pattern="[0-9]{5}" title="5 chiffres" placeholder="37000" required></div>
           <div class="f-field"><label>Commune *</label><input name="commune" placeholder="ex. Tours" required></div>
-          <div class="f-field"><label>Quartier</label><input name="quartier" placeholder="ex. Le Sanitas"></div>
         </div>
+        <div class="f-field"><label>Quartier</label><input name="quartier" placeholder="ex. Le Sanitas"></div>
         <div class="f-row">
           <div class="f-field"><label>Reconnu·e en situation de handicap (RQTH) ?</label>
             <select name="rqth"><option>Non</option><option>Oui</option></select></div>
