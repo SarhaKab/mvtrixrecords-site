@@ -312,6 +312,7 @@
 
       <form id="lanceForm" class="form" action="https://formspree.io/f/xeaklagd" method="POST">
         <input type="hidden" name="_subject" value="Lance ton activité — NextGen Tours">
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
         <h3>Je me lance 🚀</h3>
         <p class="sub-f">Remplis ta demande : on vérifie avec toi que l'activité est éligible à l'auto-entreprise, puis on t'accompagne pour les démarches.</p>
         <div class="f-row">
@@ -489,8 +490,16 @@
     const btn=lf.querySelector('button[type=submit]');
     const old=btn.textContent;btn.disabled=true;btn.textContent='Envoi…';
     try{
-      const r=await fetch(lf.action,{method:'POST',body:new FormData(lf),headers:{'Accept':'application/json'}});
-      if(r.ok){lf.innerHTML='<h3>Merci 🙌</h3><p class="sub-f">Ta demande est bien envoyée. On te recontacte très vite pour lancer ton activité.</p>';}
+      const fd=new FormData(lf);
+      const r=await fetch(lf.action,{method:'POST',body:fd,headers:{'Accept':'application/json'}});
+      if(r.ok){
+        // e-mail de confirmation à la personne (n'empêche jamais l'affichage du merci)
+        fetch('https://judrezukopidnhibodek.supabase.co/functions/v1/nextgen-confirmation',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({prenom:fd.get('prenom'),email:fd.get('email'),activite:fd.get('activite'),_gotcha:fd.get('_gotcha')})
+        }).catch(()=>{});
+        lf.innerHTML='<h3>Merci 🙌</h3><p class="sub-f">Ta demande est bien envoyée. Un e-mail de confirmation arrive dans ta boîte (pense à regarder les spams). On te recontacte très vite pour lancer ton activité.</p>';
+      }
       else{const d=await r.json().catch(()=>({}));throw new Error((d.errors&&d.errors[0]&&d.errors[0].message)||'Erreur');}
     }catch(err){
       btn.disabled=false;btn.textContent=old;
