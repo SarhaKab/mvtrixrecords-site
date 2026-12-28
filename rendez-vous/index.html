@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prends rendez-vous par téléphone | NextGen Tours</title>
+<meta name="description" content="Choisis un créneau, NextGen Tours t'appelle pour la suite de ton dossier. Du lundi au vendredi, de 9 h à 12 h et de 14 h à 17 h.">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://mvtrixrecords.fr/rendez-vous/">
+<style>
+  :root{--nuit:#140E2C;--nuit-2:#1C1442;--violet:#6C3CF4;--vert:#C6F23C;--blanc:#FFFFFF;--gris:#ADA6CE;--bord:rgba(142,107,255,.4);
+    --font:'Arial Black','Archivo Black','Helvetica Neue',system-ui,sans-serif;--body:'Inter','Helvetica Neue',Arial,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{background:var(--nuit);color:var(--blanc);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+  a{color:var(--vert)}
+  :focus-visible{outline:3px solid var(--vert);outline-offset:3px;border-radius:6px}
+  main{width:min(720px,100% - 40px);margin:0 auto;padding:28px 0 80px}
+  .logo{display:inline-flex;align-items:center;gap:12px;color:var(--blanc);text-decoration:none}
+  .mark{width:46px;height:46px;border-radius:13px;background:var(--violet);display:grid;place-items:center}
+  .mark svg{width:30px;height:30px;overflow:visible}
+  .word{font-family:var(--font);font-style:italic;font-size:1.35rem;letter-spacing:-.02em}.word span{color:var(--vert)}
+  h1{font:italic 900 clamp(1.8rem,7vw,3.2rem)/1.04 var(--font);text-transform:uppercase;letter-spacing:-.01em;margin:40px 0 16px}
+  h1:focus{outline:none}
+  h2,legend{font:700 1.2rem/1.3 var(--body);margin:0 0 12px}
+  .lead{color:var(--gris);margin-bottom:36px}
+  fieldset{border:0;margin:0 0 36px;min-width:0}
+  form section{margin:0 0 30px}
+  .choix{display:grid;gap:10px}
+  .choix input{position:absolute;opacity:0;pointer-events:none}
+  .choix label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:6px 8px;border:1.5px solid var(--bord);border-radius:12px;background:var(--nuit-2);font-weight:600;cursor:pointer}
+  .choix label:hover{border-color:var(--vert)}
+  .choix label:has(input:checked){border-color:var(--vert);background:var(--vert);color:var(--nuit)}
+  .choix label:has(input:focus-visible){outline:3px solid var(--vert);outline-offset:3px}
+  #jours{grid-template-columns:repeat(5,1fr)}
+  #jours label{flex-direction:column;line-height:1.25;min-height:78px}
+  #jours small{font-size:14px;font-weight:400}#jours b{font-size:22px;line-height:1.15}
+  .plus{margin-top:12px;background:none;border:0;padding:10px 0;font:600 16px var(--body);color:var(--vert);text-decoration:underline;cursor:pointer}
+  .moment{font-weight:600;margin:0 0 8px;color:var(--gris)}
+  .heures{grid-template-columns:repeat(6,1fr);margin-bottom:20px;font-variant-numeric:tabular-nums}
+  .deux{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .champs{display:grid;gap:16px}
+  .champ label{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}.champ span{font-weight:400;color:var(--gris)}
+  .champ input,.champ textarea{width:100%;min-height:50px;padding:11px 14px;background:var(--nuit-2);border:1px solid var(--bord);border-radius:12px;color:var(--blanc);font:400 1rem/1.5 var(--body)}
+  .champ textarea{min-height:88px;resize:vertical}
+  .accord{display:flex;gap:10px;align-items:flex-start;font-size:.95rem;color:var(--gris)}
+  .accord input{flex:none;width:20px;height:20px;margin-top:3px;accent-color:var(--vert)}
+  .btn{display:block;width:100%;padding:16px 24px;border-radius:999px;border:0;background:var(--vert);color:var(--nuit);font:700 1.05rem/1.2 var(--body);text-align:center;text-decoration:none;cursor:pointer}
+  .btn:hover{background:#d6f96a}.btn[disabled]{opacity:.6;cursor:default}
+  .etat{margin-top:14px;font-weight:600;color:#ff9d9d}
+  .recap{background:var(--nuit-2);border:1px solid var(--bord);border-radius:18px;padding:22px 24px;margin:0 0 24px}
+  .recap strong{display:block;font-size:1.35rem;line-height:1.3;color:var(--vert);margin-bottom:4px}
+  .piege{position:absolute;left:-9999px}
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--bord);font-size:.95rem;display:flex;gap:22px;flex-wrap:wrap}
+  @media(max-width:560px){
+    #jours{gap:6px}#jours label{min-height:70px;padding:4px 2px}#jours small{font-size:13px}#jours b{font-size:20px}
+    .heures{grid-template-columns:repeat(3,1fr)}.deux{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<main>
+  <a href="/" class="logo" aria-label="NextGen Tours, accueil"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3A1E9A" d="M14.5 2.2 7.2 13.6a.6.6 0 0 0 .5.95h3.3l-1 7.2a.5.5 0 0 0 .9.37l7.4-11.4a.6.6 0 0 0-.5-.95h-3.4l1-7.2a.5.5 0 0 0-.9-.37z" transform="translate(1.6,1.6)"/><path fill="#C6F23C" d="M14.5 2.2 7.2 13.6a.6.6 0 0 0 .5.95h3.3l-1 7.2a.5.5 0 0 0 .9.37l7.4-11.4a.6.6 0 0 0-.5-.95h-3.4l1-7.2a.5.5 0 0 0-.9-.37z"/></svg></span><span class="word">NEXT<span>GEN</span></span></a>
+
+  <div id="vue-form">
+    <h1>On s'appelle ?</h1>
+    <p class="lead">Choisis un créneau de 30 minutes : NextGen Tours t'appelle pour faire le point sur la suite de ton dossier.</p>
+    <form id="rdv" novalidate>
+      <p id="chargement" role="status">Recherche des créneaux libres…</p>
+      <div id="creneaux" hidden>
+        <fieldset>
+          <legend>Le jour</legend>
+          <div class="choix" id="jours"></div>
+          <button type="button" class="plus" id="plus">Voir plus de jours</button>
+        </fieldset>
+        <fieldset>
+          <legend>L'heure <span style="font-weight:400;font-size:1rem;color:var(--gris)">(heure de Paris)</span></legend>
+          <div id="heures"></div>
+        </fieldset>
+      </div>
+      <section>
+        <h2>Tes coordonnées</h2>
+        <div class="champs">
+          <div class="champ"><label for="nom">Prénom et nom</label><input id="nom" autocomplete="name" maxlength="120" required></div>
+          <div class="deux">
+            <div class="champ"><label for="tel">Téléphone</label><input id="tel" type="tel" autocomplete="tel" maxlength="40" required></div>
+            <div class="champ"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" maxlength="254" required></div>
+          </div>
+          <div class="champ"><label for="sujet">De quoi veux-tu parler ? <span>(facultatif)</span></label><textarea id="sujet" maxlength="500"></textarea></div>
+          <div class="piege" aria-hidden="true"><label for="site">Laisser vide</label><input id="site" tabindex="-1" autocomplete="off"></div>
+          <label class="accord"><input type="checkbox" id="accord" required><span>J'accepte que NextGen Tours utilise ces informations pour m'appeler et m'écrire au sujet de ce rendez-vous. Elles sont enregistrées à Paris (Supabase), les e-mails partent par Resend, et tout est effacé au plus tard 12 mois après le rendez-vous, ou avant sur demande à mvtrixrecords@gmail.com.</span></label>
+        </div>
+      </section>
+      <button class="btn" type="submit" id="valider">Confirmer le rendez-vous</button>
+      <p class="etat" id="etat" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="vue-ok" hidden>
+    <h1 tabindex="-1">C'est noté !</h1>
+    <div class="recap"><strong id="ok-date"></strong>On t'appelle au <span id="ok-tel"></span>.</div>
+    <p id="ok-mail"></p>
+  </div>
+
+  <div id="vue-annuler" hidden>
+    <h1 tabindex="-1" id="an-titre">Annuler ton rendez-vous ?</h1>
+    <p class="lead" id="an-texte">Le créneau sera libéré. Tu pourras ensuite en choisir un autre.</p>
+    <button class="btn" type="button" id="an-oui">Annuler le rendez-vous</button>
+    <a class="btn" id="an-autre" href="/rendez-vous/" hidden>Choisir un autre créneau</a>
+    <p class="etat" id="an-etat" role="alert"></p>
+  </div>
+
+  <footer><a href="/">mvtrixrecords.fr</a><a href="mailto:mvtrixrecords@gmail.com">mvtrixrecords@gmail.com</a></footer>
+</main>
+<script>
+(function () {
+  // Fonction serveur « rendez-vous » (la même que Relève, un seul agenda) : créneaux libres, réservation, annulation. Clé publique par conception.
+  var API = "https://judrezukopidnhibodek.supabase.co/functions/v1/rendez-vous";
+  var KEY = "sb_publishable_LNINzM8_woAJq6PDPPeduA_tUxIHe6P";
+  var ECRIRE = "écris-nous à mvtrixrecords@gmail.com.";
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("rdv"), etat = $("etat"), params = new URLSearchParams(location.search);
+  var source = ["formulaire", "email"].indexOf(params.get("de")) >= 0 ? params.get("de") : "site";
+  var libres = {}, tousLesJours = false, PREMIERS = 5;
+
+  function fmt(options) { options.timeZone = "Europe/Paris"; return new Intl.DateTimeFormat("fr-FR", options); }
+  var cleJour = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" });
+  var fSemaine = fmt({ weekday: "short" }), fJour = fmt({ day: "numeric" }), fMois = fmt({ month: "short" });
+  var fHeure = fmt({ hour: "2-digit", minute: "2-digit" }), fLong = fmt({ weekday: "long", day: "numeric", month: "long" });
+  function heure(d) { return fHeure.format(d).replace(/^0/, "").replace(":", "\u00a0h\u00a0"); }
+  function complet(iso) { var d = new Date(iso), t = fLong.format(d) + " à " + heure(d); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function coche(nom) { var i = form.querySelector('input[name="' + nom + '"]:checked'); return i ? i.value : ""; }
+  function appel(corps) {
+    return fetch(API, corps ? { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(corps) } : { headers: { apikey: KEY } })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); });
+  }
+  function option(nom, valeur, contenu, libelle) {
+    var l = document.createElement("label"), i = document.createElement("input");
+    i.type = "radio"; i.name = nom; i.value = valeur; if (libelle) i.setAttribute("aria-label", libelle);
+    l.appendChild(i); contenu.forEach(function (c) { l.appendChild(c); }); return l;
+  }
+  function el(balise, texte) { var e = document.createElement(balise); e.textContent = texte; return e; }
+
+  function montrerJours() {
+    var garde = coche("jour"), cles = Object.keys(libres).sort();
+    var vus = tousLesJours ? cles : cles.slice(0, PREMIERS);
+    if (vus.indexOf(garde) < 0) garde = vus[0];
+    $("jours").textContent = "";
+    vus.forEach(function (c) {
+      var d = new Date(libres[c][0]);
+      var o = option("jour", c, [el("small", fSemaine.format(d)), el("b", fJour.format(d)), el("small", fMois.format(d))], fLong.format(d));
+      o.querySelector("input").checked = c === garde;
+      $("jours").appendChild(o);
+    });
+    $("plus").hidden = tousLesJours || cles.length <= PREMIERS;
+    montrerHeures();
+  }
+  function montrerHeures() {
+    var liste = libres[coche("jour")] || [], zone = $("heures"); zone.textContent = "";
+    [["Matin", function (h) { return h < 12; }], ["Après-midi", function (h) { return h >= 12; }]].forEach(function (m) {
+      var ici = liste.filter(function (iso) { return m[1](parseInt(fHeure.format(new Date(iso)), 10)); });
+      if (!ici.length) return;
+      var p = el("p", m[0]); p.className = "moment"; zone.appendChild(p);
+      var g = document.createElement("div"); g.className = "choix heures";
+      ici.forEach(function (iso) { g.appendChild(option("debut", iso, [document.createTextNode(heure(new Date(iso)))])); });
+      zone.appendChild(g);
+    });
+  }
+  function charger() {
+    return appel().then(function (r) {
+      if (!r.ok) throw new Error();
+      libres = {};
+      r.j.creneaux.forEach(function (iso) { var c = cleJour.format(new Date(iso)); (libres[c] = libres[c] || []).push(iso); });
+      var aucun = !r.j.creneaux.length;
+      $("chargement").hidden = !aucun; $("creneaux").hidden = aucun; $("valider").disabled = aucun;
+      if (aucun) $("chargement").textContent = "Tous les créneaux sont pris pour le moment. Reviens demain, ou " + ECRIRE;
+      else montrerJours();
+    }).catch(function () {
+      $("chargement").hidden = false; $("creneaux").hidden = true; $("valider").disabled = true;
+      $("chargement").textContent = "Les créneaux ne se chargent pas. Actualise la page, ou " + ECRIRE;
+    });
+  }
+  function telValide(v) { return /^(0[1-9]\d{8}|\+[1-9]\d{7,14})$/.test(v.replace(/\(0\)/g, "").replace(/[\s.\-()\/]/g, "").replace(/^00/, "+")); }
+  function refuser(message, id) { etat.textContent = message; if (id) $(id).focus(); }
+  function vue(id) { ["vue-form", "vue-ok", "vue-annuler"].forEach(function (v) { $(v).hidden = v !== id; }); }
+
+  form.addEventListener("change", function (e) { if (e.target.name === "jour") montrerHeures(); });
+  $("plus").addEventListener("click", function () { tousLesJours = true; montrerJours(); form.querySelector('input[name="jour"]:checked').focus(); });
+  form.addEventListener("submit", function (e) {
+    e.preventDefault(); etat.textContent = "";
+    var debut = coche("debut"), nom = $("nom").value.trim(), tel = $("tel").value.trim(), email = $("email").value.trim();
+    if (!debut) { refuser("Choisis une heure pour ton rendez-vous."); var h = form.querySelector('input[name="debut"]'); if (h) h.focus(); return; }
+    if (!nom) return refuser("Indique ton prénom et ton nom.", "nom");
+    if (!telValide(tel)) return refuser("Vérifie ton numéro de téléphone : c'est à ce numéro qu'on t'appellera.", "tel");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return refuser("Indique une adresse e-mail valide.", "email");
+    if (!$("accord").checked) return refuser("Coche la case pour qu'on puisse t'appeler.", "accord");
+    var b = $("valider"); b.disabled = true; b.textContent = "Envoi…";
+    appel({ action: "reserver", debut: debut, profil: "nextgen", nom: nom,
+      telephone: tel, email: email, sujet: $("sujet").value.trim(), consentement: true, source: source, site_web: $("site").value })
+      .then(function (r) {
+        if (r.ok) {
+          $("ok-date").textContent = complet(debut); $("ok-tel").textContent = tel;
+          $("ok-mail").textContent = r.j.email_envoye
+            ? "Un e-mail de confirmation vient de partir, avec le rendez-vous pour ton agenda et un lien pour annuler si besoin. Pense à regarder les spams."
+            : "L'e-mail de confirmation n'a pas pu partir, mais ton rendez-vous est bien enregistré. Pour l'annuler, " + ECRIRE;
+          vue("vue-ok"); $("vue-ok").querySelector("h1").focus(); window.scrollTo(0, 0); return;
+        }
+        if (r.j.erreur === "pris") return charger().then(function () { refuser("Ce créneau vient d'être pris. Choisis une autre heure."); });
+        if (r.j.erreur === "deja") return refuser("Tu as déjà un rendez-vous à venir avec cette adresse e-mail. Pour en changer, annule-le d'abord avec le lien reçu par e-mail.");
+        if (r.j.erreur === "trop") return refuser("Trop de tentatives. Réessaie dans une heure, ou " + ECRIRE);
+        throw new Error();
+      })
+      .catch(function () { refuser("L'envoi n'a pas fonctionné. Réessaie, ou " + ECRIRE); })
+      .then(function () { b.disabled = false; b.textContent = "Confirmer le rendez-vous"; });
+  });
+
+  // Le jeton d'annulation est après le # : il n'est jamais envoyé à l'hébergeur du site
+  function demarrer() {
+    var jeton = (location.hash.match(/^#annuler=([0-9a-f-]{36})$/i) || [])[1];
+    if (!jeton) { vue("vue-form"); return charger(); }
+    vue("vue-annuler");
+    $("an-oui").onclick = function () {
+      var b = this; b.disabled = true; $("an-etat").textContent = "";
+      appel({ action: "annuler", jeton: jeton }).then(function (r) {
+        if (!r.ok && r.j.erreur !== "introuvable") throw new Error();
+        $("an-titre").textContent = r.ok ? "Rendez-vous annulé" : "Rien à annuler";
+        $("an-texte").textContent = r.ok ? complet(r.j.debut) + " : ce rendez-vous n'aura pas lieu. Pense à le retirer de ton agenda." : "Ce rendez-vous est déjà annulé ou déjà passé.";
+        b.hidden = true; $("an-autre").hidden = false; $("an-titre").focus();
+      }).catch(function () { b.disabled = false; $("an-etat").textContent = "L'annulation n'a pas fonctionné. Réessaie, ou " + ECRIRE; });
+    };
+  }
+  // Coordonnées déjà saisies dans « Lance ton activité » : gardées dans cet onglet seulement, puis effacées
+  try {
+    var deja = JSON.parse(sessionStorage.getItem("lance") || "{}"); sessionStorage.removeItem("lance");
+    ["nom", "tel", "email", "sujet"].forEach(function (c) { if (deja[c]) $(c).value = deja[c]; });
+  } catch (e) { /* le formulaire reste vide */ }
+  demarrer();
+  window.addEventListener("hashchange", demarrer);
+})();
+</script>
+</body>
+</html>

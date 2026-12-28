@@ -513,7 +513,9 @@
           method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({prenom:fd.get('prenom'),email:fd.get('email'),activite:fd.get('activite'),_gotcha:fd.get('_gotcha')})
         }).catch(()=>{});
-        lf.innerHTML='<h3>Merci 🙌</h3><p class="sub-f">Ta demande est bien envoyée. Un e-mail de confirmation arrive dans ta boîte (pense à regarder les spams). On te recontacte très vite pour lancer ton activité.</p>';
+        lf.innerHTML='<h3>Merci 🙌</h3><p class="sub-f">Ta demande est bien envoyée. Un e-mail de confirmation arrive dans ta boîte (pense à regarder les spams). Pour la suite de ton dossier, choisis le moment où on t\'appelle.</p><a href="/rendez-vous/?de=formulaire" class="btn btn-vert">Choisir mon rendez-vous</a><p class="f-note">Tu préfères attendre ? On te recontacte très vite.</p>';
+        // coordonnées reprises par la page de rendez-vous, sans passer par l'adresse de la page
+        try{sessionStorage.setItem('lance',JSON.stringify({nom:(fd.get('prenom')+' '+fd.get('nom')).trim(),tel:fd.get('tel'),email:fd.get('email'),sujet:'Création de mon auto-entreprise : '+fd.get('activite')}))}catch(_){}
       }
       else{const d=await r.json().catch(()=>({}));throw new Error((d.errors&&d.errors[0]&&d.errors[0].message)||'Erreur');}
     }catch(err){
