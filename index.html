@@ -157,6 +157,13 @@
   .step b{display:block}
   .step span{color:var(--gris);font-size:.92rem}
 
+  .tarifs{margin-top:22px;max-width:620px}
+  .tarifs h3{font-size:1.05rem;margin-bottom:6px}
+  .tarifs ul{list-style:none}
+  .tarifs li{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:11px 0;border-bottom:1px solid rgba(142,107,255,.25)}
+  .tarifs li span{color:var(--gris)}
+  .tarifs li b{color:var(--vert);white-space:nowrap}
+
   /* ---------- Footer ---------- */
   footer{background:var(--nuit-2);padding:60px 0 30px;border-top:1px solid rgba(142,107,255,.18)}
   .foot-grid{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;margin-bottom:40px}
@@ -301,6 +308,14 @@
           <h2 class="title">Crée ton <span class="v">auto-entreprise</span> avec nous</h2>
           <p class="lead">Ouvert à <strong style="color:var(--blanc)">tous les jeunes</strong> qui veulent se lancer en auto-entreprise. NextGen Tours t'accompagne de A à Z pour créer ta micro-entreprise et vivre de ton activité, en toute simplicité.</p>
           <p class="lead" style="margin-top:16px"><strong style="color:var(--vert)">Création gratuite</strong> pour les moins de 30 ans qui vivent dans les quartiers prioritaires de la ville (QPV) : l'Europe (Beffroi, Tours Nord), La Rabière (Joué-lès-Tours), La Rabaterie (Saint-Pierre-des-Corps) et le Sanitas (Tours Centre). Toute personne reconnue en situation de handicap bénéficie aussi de l'adhésion gratuite.</p>
+          <div class="tarifs" aria-labelledby="tarifs-titre">
+            <h3 id="tarifs-titre">Tarifs de la création accompagnée</h3>
+            <ul>
+              <li><span>Quartiers prioritaires, moins de 30 ans</span><b>Gratuit</b></li>
+              <li><span>Quartiers prioritaires, 30 ans et plus</span><b>20 €</b></li>
+              <li><span>Autres quartiers et communes, à tout âge</span><b>50 €</b></li>
+            </ul>
+          </div>
           <a href="#lanceForm" class="btn btn-vert" style="margin-top:26px">Je veux me lancer</a>
         </div>
         <div class="steps">
