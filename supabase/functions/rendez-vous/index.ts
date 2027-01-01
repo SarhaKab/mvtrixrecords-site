@@ -3,9 +3,10 @@
 //   POST { action: 'reserver', ... }   -> enregistre, confirme par e-mail (avec fichier agenda) et prévient l'équipe
 //   POST { action: 'annuler', jeton }  -> annule avec le jeton du lien reçu par e-mail
 // Les règles (horaires, jours fériés, jours bloqués, un seul rendez-vous à venir par e-mail) sont dans la base : rdv_*.
-import { admin, corps, echapper, empreinte, entetes, envoyer, EQUIPE, origineConnue } from '../_commun/commun.ts';
+import { admin, bouton, corps, echapper, empreinte, encadre, entetes, envoyer, EQUIPE, fiche, lien, NOM, origineConnue, paragraphe, signature } from '../_commun/commun.ts';
 
 const DUREE = 30;
+const GESTION = 'https://mvtrixrecords.fr/gestion/#rendez-vous';
 // La même personne répond aux appels de Relève : seules les heures libres sont lues là-bas, aucune donnée personnelle n'est échangée.
 const AUTRE_AGENDA = 'https://judrezukopidnhibodek.supabase.co/functions/v1/rendez-vous?propres=1';
 
@@ -25,6 +26,7 @@ async function libres(propres: boolean): Promise<string[]> {
 const ligne = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '') || null;
 const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', ...o }).format(d);
 const quand = (d: Date) => `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} à ${fmt(d, { hour: '2-digit', minute: '2-digit' }).replace(/^0/, '').replace(':', '\u00a0h\u00a0')}`;
+const maj = (v: string) => v[0].toUpperCase() + v.slice(1);
 function numero(v: string): string | null {
   const n = v.replace(/\(0\)/g, '').replace(/[\s.\-()\/]/g, '').replace(/^00/, '+');
   return /^(0[1-9]\d{8}|\+[1-9]\d{7,14})$/.test(n) ? n : null;
@@ -53,16 +55,20 @@ async function reserver(b: Record<string, unknown>): Promise<Reponse> {
   if (data.erreur) return [{ erreur: data.erreur }, 409];
 
   const date = quand(debut), annulation = `https://mvtrixrecords.fr/rendez-vous/#annuler=${data.jeton}`;
-  const envoye = await envoyer(email, `NextGen Tours : ton rendez-vous du ${date}`, `<p>Bonjour ${echapper(nom)},</p>
-    <p>Ton rendez-vous téléphonique avec NextGen Tours est confirmé. On fera le point sur la suite de ton dossier.</p>
-    <div style="margin:18px 0;padding:16px 18px;border-radius:14px;background:#EFEBFE"><strong>${date}</strong> (heure de Paris)<br>On t'appelle au ${echapper(telephone)}. Prévois ${DUREE} minutes.</div>
-    <p>Un fichier est joint pour ajouter ce rendez-vous à ton agenda.</p>
-    <p>Tu n'es plus disponible ? <a href="${annulation}" style="color:#6C3CF4">Annule ce rendez-vous</a>, puis choisis un autre créneau.</p>
-    <p>À bientôt,<br><strong>L'équipe NextGen Tours</strong></p>`, EQUIPE,
-    agenda(data.id, debut, 'Appel avec NextGen Tours', `Appel de NextGen Tours au ${telephone}.\nAnnuler : ${annulation}`));
-  await envoyer(EQUIPE, `Rendez-vous NextGen Tours : ${nom}, ${date}`, `<p><strong>Nouveau rendez-vous téléphonique</strong></p>
-    <p>Quand : <strong>${date}</strong><br>Nom : ${echapper(nom)}<br>Téléphone : <a href="tel:${telephone}">${telephone}</a><br>E-mail : ${echapper(email)}<br>Sujet : ${sujet ? echapper(sujet) : '—'}</p>`,
-    email, agenda(data.id, debut, `Appeler ${nom} (NextGen Tours)`, `Téléphone : ${telephone}\nE-mail : ${email}\nSujet : ${sujet ?? '—'}`));
+  const envoye = await envoyer({ a: email, objet: `NextGen Tours : ton rendez-vous du ${date}`, titre: 'Ton rendez-vous est confirmé',
+    resume: `On t'appelle le ${date}.`,
+    contenu: paragraphe(`Bonjour ${echapper(nom)},`)
+      + encadre('Rendez-vous téléphonique', maj(date), `Heure de Paris. On t'appelle au <strong>${echapper(telephone)}</strong>.<br>Prévois ${DUREE} minutes.`)
+      + paragraphe('On fera le point sur la suite de ton dossier. Ouvre le fichier joint pour ajouter ce rendez-vous à ton agenda.')
+      + paragraphe(`Tu n'es plus disponible ? ${lien(annulation, 'Annule ce rendez-vous')}, puis choisis un autre créneau.`)
+      + signature('À bientôt,'),
+    ics: agenda(data.id, debut, `Appel avec ${NOM}`, `Appel de ${NOM} au ${telephone}.\nAnnuler : ${annulation}`) });
+  await envoyer({ a: EQUIPE, equipe: true, repondreA: email, objet: `Rendez-vous NextGen Tours : ${nom}, ${date}`, titre: 'Nouveau rendez-vous téléphonique',
+    resume: `${echapper(nom)}, ${date}.`,
+    contenu: encadre('À appeler', maj(date), echapper(nom))
+      + fiche([['Téléphone', lien(`tel:${telephone}`, telephone)], ['E-mail', lien(`mailto:${echapper(email)}`, echapper(email))], ['Sujet', sujet ? echapper(sujet) : 'Non précisé']])
+      + bouton(GESTION, 'Voir les rendez-vous'),
+    ics: agenda(data.id, debut, `Appeler ${nom} (NextGen Tours)`, `Téléphone : ${telephone}\nE-mail : ${email}\nSujet : ${sujet ?? 'Non précisé'}`) });
   if (envoye) await admin.from('rendez_vous').update({ confirmation_envoyee_le: new Date().toISOString() }).eq('id', data.id);
   return [{ statut: 'ok', debut: debut.toISOString(), email_envoye: envoye }];
 }
@@ -73,8 +79,10 @@ async function annuler(b: Record<string, unknown>): Promise<Reponse> {
   if (error) throw new Error('rdv_annuler ' + error.code);
   if (!r) return [{ erreur: 'introuvable' }, 404];
   const date = quand(new Date(r.debut));
-  await envoyer(EQUIPE, `Rendez-vous NextGen Tours annulé : ${r.nom}, ${date}`, `<p><strong>Rendez-vous annulé par la personne</strong></p>
-    <p>Quand : ${date}<br>Nom : ${echapper(r.nom)}</p><p>Le créneau est de nouveau libre. Pense à retirer l'appel de ton agenda.</p>`, r.email);
+  await envoyer({ a: EQUIPE, equipe: true, repondreA: r.email, objet: `Rendez-vous NextGen Tours annulé : ${r.nom}, ${date}`, titre: 'Rendez-vous annulé',
+    resume: `${echapper(r.nom)} ne sera pas disponible.`,
+    contenu: encadre('Annulé par la personne', maj(date), echapper(r.nom))
+      + paragraphe("Le créneau est de nouveau libre. Pense à retirer l'appel de ton agenda.") + bouton(GESTION, 'Voir les rendez-vous') });
   return [{ statut: 'annule', debut: r.debut }];
 }
 
