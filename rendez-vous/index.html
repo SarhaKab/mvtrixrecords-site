@@ -114,9 +114,8 @@
 </main>
 <script>
 (function () {
-  // Fonction serveur « rendez-vous » (la même que Relève, un seul agenda) : créneaux libres, réservation, annulation. Clé publique par conception.
-  var API = "https://judrezukopidnhibodek.supabase.co/functions/v1/rendez-vous";
-  var KEY = "sb_publishable_LNINzM8_woAJq6PDPPeduA_tUxIHe6P";
+  // Fonction serveur « rendez-vous » de NextGen Tours : créneaux libres, réservation, annulation
+  var API = "https://bkpyqlgasvnajvllfrrr.supabase.co/functions/v1/rendez-vous";
   var ECRIRE = "écris-nous à mvtrixrecords@gmail.com.";
   var $ = function (id) { return document.getElementById(id); };
   var form = $("rdv"), etat = $("etat"), params = new URLSearchParams(location.search);
@@ -131,7 +130,7 @@
   function complet(iso) { var d = new Date(iso), t = fLong.format(d) + " à " + heure(d); return t.charAt(0).toUpperCase() + t.slice(1); }
   function coche(nom) { var i = form.querySelector('input[name="' + nom + '"]:checked'); return i ? i.value : ""; }
   function appel(corps) {
-    return fetch(API, corps ? { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(corps) } : { headers: { apikey: KEY } })
+    return fetch(API, corps ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) } : {})
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); });
   }
   function option(nom, valeur, contenu, libelle) {
@@ -195,7 +194,7 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return refuser("Indique une adresse e-mail valide.", "email");
     if (!$("accord").checked) return refuser("Coche la case pour qu'on puisse t'appeler.", "accord");
     var b = $("valider"); b.disabled = true; b.textContent = "Envoi…";
-    appel({ action: "reserver", debut: debut, profil: "nextgen", nom: nom,
+    appel({ action: "reserver", debut: debut, nom: nom,
       telephone: tel, email: email, sujet: $("sujet").value.trim(), consentement: true, source: source, site_web: $("site").value })
       .then(function (r) {
         if (r.ok) {
