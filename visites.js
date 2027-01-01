@@ -1,4 +1,4 @@
-// Compteur de visites sans cookie (lu dans le back-office Relève, page « Visites des sites »).
+// Compteur de visites sans cookie du site de NextGen Tours.
 // Envoie le chemin de la page, le nom de domaine du site d'où vient la personne et le type d'appareil. Rien n'est écrit sur l'appareil.
 // Respecte les signaux « Ne pas me suivre » et « Global Privacy Control » du navigateur.
 (function () {
