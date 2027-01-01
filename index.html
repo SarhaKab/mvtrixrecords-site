@@ -186,6 +186,10 @@
   .form textarea{resize:vertical}
   .form optgroup,.form option{background:var(--nuit-2);color:var(--blanc)}
   .f-note{font-size:.82rem;color:var(--gris);margin-top:14px}
+  .f-rqth{margin:0 0 16px}
+  .f-accord{display:flex;gap:12px;align-items:flex-start;font-size:.88rem;line-height:1.5;margin-bottom:18px;cursor:pointer}
+  .f-accord[hidden]{display:none}
+  .f-accord input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--vert)}
   @media(max-width:600px){.f-row{grid-template-columns:1fr}}
 
   /* reveal */
@@ -346,8 +350,8 @@
         </div>
         <div class="f-field"><label>Quartier</label><input name="quartier" placeholder="ex. Le Sanitas"></div>
         <div class="f-row">
-          <div class="f-field"><label>Reconnu·e en situation de handicap (RQTH) ?</label>
-            <select name="rqth"><option>Non</option><option>Oui</option></select></div>
+          <div class="f-field"><label for="rqth">Reconnu·e en situation de handicap (RQTH) ? (facultatif)</label>
+            <select name="rqth" id="rqth" aria-describedby="rqthNote"><option value="Sans réponse" selected>Je préfère ne pas répondre</option><option>Non</option><option>Oui</option></select></div>
           <div class="f-field"><label>Activité souhaitée *</label>
             <select name="activite" required>
               <option value="" disabled selected>Choisis ton activité…</option>
@@ -375,6 +379,8 @@
               <option>Autre (à préciser dans le message)</option>
             </select></div>
         </div>
+        <p class="f-note f-rqth" id="rqthNote">La question sur le handicap est facultative. Elle sert seulement à savoir si tu as droit à l'adhésion gratuite. Ta demande est étudiée même si tu n'y réponds pas.</p>
+        <label class="f-accord" id="rqthAccordBloc" hidden><input type="checkbox" name="accord_handicap" id="rqthAccord" value="Oui"><span>J'accepte que NextGen Tours utilise cette information sur mon handicap pour l'adhésion gratuite. Je peux changer d'avis à tout moment en écrivant à mvtrixrecords@gmail.com.</span></label>
         <div class="f-field"><label>Ton projet en quelques mots</label><textarea name="message" rows="3" placeholder="Décris ton activité, tes questions…"></textarea></div>
         <button type="submit" class="btn btn-vert">Envoyer ma demande</button>
         <p class="f-note">Tes informations servent uniquement à ton accompagnement par NextGen Tours. Les pièces justificatives te seront demandées plus tard, de façon sécurisée. <a href="/mentions-legales/#donnees" style="text-decoration:underline">En savoir plus sur tes données</a>.</p>
@@ -500,6 +506,9 @@
 
   // Lance ton activité -> Formspree (envoi direct, sans quitter le site)
   const lf=document.getElementById('lanceForm');
+  // question sur le handicap : accord demandé seulement si la réponse est « Oui »
+  const rq=document.getElementById('rqth'),rqA=document.getElementById('rqthAccord');
+  if(rq&&rqA){const maj=()=>{const oui=rq.value==='Oui';document.getElementById('rqthAccordBloc').hidden=!oui;rqA.required=oui;if(!oui)rqA.checked=false;};rq.addEventListener('change',maj);window.addEventListener('pageshow',maj);maj();}
   if(lf){lf.addEventListener('submit',async e=>{
     e.preventDefault();
     const btn=lf.querySelector('button[type=submit]');
