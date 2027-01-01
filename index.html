@@ -506,8 +506,13 @@
     const old=btn.textContent;btn.disabled=true;btn.textContent='Envoi…';
     try{
       const fd=new FormData(lf);
-      const r=await fetch(lf.action,{method:'POST',body:fd,headers:{'Accept':'application/json'}});
-      if(r.ok){
+      // deux envois indépendants : le back-office de NextGen Tours, et Formspree qui prévient l'équipe par e-mail
+      const base=fetch('https://bkpyqlgasvnajvllfrrr.supabase.co/functions/v1/demande',{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(fd))
+      }).then(x=>x.ok,()=>false);
+      const r=await fetch(lf.action,{method:'POST',body:fd,headers:{'Accept':'application/json'}}).catch(()=>null);
+      const enregistree=await base;
+      if((r&&r.ok)||enregistree){
         // e-mail de confirmation à la personne (n'empêche jamais l'affichage du merci)
         fetch('https://judrezukopidnhibodek.supabase.co/functions/v1/nextgen-confirmation',{
           method:'POST',headers:{'Content-Type':'application/json'},
@@ -517,7 +522,7 @@
         // coordonnées reprises par la page de rendez-vous, sans passer par l'adresse de la page
         try{sessionStorage.setItem('lance',JSON.stringify({nom:(fd.get('prenom')+' '+fd.get('nom')).trim(),tel:fd.get('tel'),email:fd.get('email'),sujet:'Création de mon auto-entreprise : '+fd.get('activite')}))}catch(_){}
       }
-      else{const d=await r.json().catch(()=>({}));throw new Error((d.errors&&d.errors[0]&&d.errors[0].message)||'Erreur');}
+      else throw new Error('Erreur');
     }catch(err){
       btn.disabled=false;btn.textContent=old;
       let n=lf.querySelector('.f-err');

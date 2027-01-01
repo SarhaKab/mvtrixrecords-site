@@ -10,7 +10,7 @@
     else if (document.referrer) r = new URL(document.referrer).hostname;
     s = new URLSearchParams(location.search).get('utm_source');
   } catch (e) {}
-  fetch('https://judrezukopidnhibodek.supabase.co/functions/v1/visite', {
+  fetch('https://bkpyqlgasvnajvllfrrr.supabase.co/functions/v1/visite', {
     method: 'POST', keepalive: true, credentials: 'omit',
     body: JSON.stringify({ p: location.pathname, r: r, s: s, a: innerWidth < 768 ? 'telephone' : 'ordinateur' })
   }).catch(function () {});
