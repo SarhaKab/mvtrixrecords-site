@@ -8,7 +8,7 @@
   function el(nom, attrs) {
     var e = document.createElement(nom);
     Object.keys(attrs || {}).forEach(function (k) { if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] !== false && attrs[k] != null) e.setAttribute(k, attrs[k] === true ? '' : attrs[k]); });
-    [].slice.call(arguments, 2).flat().forEach(function (x) { if (x != null) e.append(x); });
+    [].slice.call(arguments, 2).flat(2).forEach(function (x) { if (x != null) e.append(x); });
     return e;
   }
   function montrer() { page.replaceChildren.apply(page, arguments); }
@@ -95,6 +95,28 @@
     return [el('h1', {}, 'Demandes'), el('p', { class: 'sous' }, 'Formulaire « Lance ton activité ». Chaque demande est effacée automatiquement au bout de 12 mois.'), el('div', { class: 'filtres' }, el('label', {}, 'Suivi', f)), liste];
   }
 
+  // ---------- Rendez-vous ----------
+  async function rendezVous() {
+    var jourParis = function (d) { return d.toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }); };
+    var champs = 'id,debut,nom,email,telephone,sujet,annule_le,confirmation_envoyee_le';
+    var l = await appel('/rest/v1/rendez_vous?select=' + champs + '&order=debut&limit=1000'), bloques = await appel('/rest/v1/jours_bloques?select=jour&order=jour&jour=gte.' + jourParis(new Date()));
+    // Un appel reste « à venir » jusqu'à la fin de sa demi-heure
+    var limite = Date.now() - 18e5, futurs = l.filter(function (x) { return !x.annule_le && Date.parse(x.debut) >= limite; });
+    var autres = l.filter(function (x) { return futurs.indexOf(x) < 0; }).reverse();
+    var carte = function (x, etat) { return el('article', { class: 'carte' },
+      el('div', { class: 'ligne' }, el('strong', {}, date(x.debut, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })), el('span', {}, x.nom), etat ? el('span', { class: 'statut' }, etat) : null),
+      el('div', { class: 'ligne' }, el('a', { href: 'tel:' + x.telephone }, x.telephone), el('a', { href: 'mailto:' + x.email }, x.email), x.confirmation_envoyee_le ? null : el('span', { class: 'petit' }, 'Confirmation non envoyée')),
+      x.sujet ? el('p', {}, x.sujet) : null); };
+    var jour = el('input', { type: 'date', min: jourParis(new Date()), required: true }), info = el('p', { class: 'petit', role: 'status' });
+    var changer = async function (chemin, options) { try { await appel('/rest/v1/jours_bloques' + chemin, options); ouvrir(); } catch (x) { info.textContent = 'Non enregistré. ' + x.message; } };
+    return [el('h1', {}, 'Rendez-vous'), el('p', { class: 'sous' }, 'Appels réservés sur mvtrixrecords.fr, du lundi au vendredi, de 9 h à 12 h et de 14 h à 17 h (heure de Paris). Effacés 12 mois après leur date.'),
+      el('h2', {}, 'À venir')].concat(futurs.length ? futurs.map(function (x) { return carte(x); }) : el('p', { class: 'carte' }, 'Aucun rendez-vous à venir.'),
+      el('section', { class: 'carte' }, el('h2', {}, 'Jours sans rendez-vous'), el('p', { class: 'petit' }, 'Bloque tes absences. Les week-ends et les jours fériés le sont déjà. Les rendez-vous déjà pris ce jour-là restent à honorer.'),
+        el('form', { class: 'actions', onsubmit: function (e) { e.preventDefault(); if (bloques.some(function (b) { return b.jour === jour.value; })) { info.textContent = 'Ce jour est déjà bloqué.'; return; } changer('', { method: 'POST', body: { jour: jour.value } }); } }, el('label', {}, 'Jour à bloquer', jour), el('button', { type: 'submit' }, 'Bloquer')), info,
+        bloques.map(function (b) { return el('div', { class: 'ligne' }, date(b.jour, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), el('button', { type: 'button', class: 'lien', onclick: function () { changer('?jour=eq.' + b.jour, { method: 'DELETE' }); } }, 'Rouvrir')); })),
+      el('h2', {}, 'Passés et annulés'), autres.length ? autres.map(function (x) { return carte(x, x.annule_le ? 'Annulé' : 'Passé'); }) : el('p', { class: 'carte' }, 'Rien pour le moment.'));
+  }
+
   // ---------- Visites ----------
   var periode = 30;
   function svg(nom, a) { var e = document.createElementNS('http://www.w3.org/2000/svg', nom); Object.keys(a).forEach(function (k) { e.setAttribute(k, a[k]); }); return e; }
@@ -130,10 +152,10 @@
   var tour = 0;
   async function ouvrir() {
     if (!session()) return connexion();
-    var ecran = location.hash === '#visites' ? 'visites' : 'demandes', moi = ++tour;
+    var ECRANS = { visites: visites, 'rendez-vous': rendezVous, demandes: demandes }, ecran = ECRANS[location.hash.slice(1)] ? location.hash.slice(1) : 'demandes', moi = ++tour;
     menu.querySelectorAll('a').forEach(function (a) { if (a.hash === '#' + ecran) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     montrer(el('p', {}, 'Chargement…'));
-    try { var r = await (ecran === 'visites' ? visites() : demandes()); if (moi === tour && session()) montrer.apply(null, r); }
+    try { var r = await ECRANS[ecran](); if (moi === tour && session()) montrer.apply(null, r); }
     catch (x) { if (x.message !== 'session' && moi === tour) montrer(el('p', { class: 'erreur', role: 'alert' }, 'Impossible de charger cette page. ' + x.message), el('button', { type: 'button', onclick: ouvrir }, 'Réessayer')); }
   }
   async function demarrer() {

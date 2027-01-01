@@ -10,5 +10,5 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 grant usage on schema auth to authenticated;
 create schema cron; create function cron.schedule(text, text, text) returns bigint language sql as 'select 1::bigint';
 SQL
-sed '/create extension/d' ../migrations/*_nextgen_gestion.sql | psql "$1" -q -v ON_ERROR_STOP=1 >/dev/null
-psql "$1" -q -f gestion_test.sql
+cat ../migrations/*.sql | sed "/create extension/d" | psql "$1" -q -v ON_ERROR_STOP=1 >/dev/null
+for t in gestion rendez_vous; do psql "$1" -q -f "${t}_test.sql"; done
